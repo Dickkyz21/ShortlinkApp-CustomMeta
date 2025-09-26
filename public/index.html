@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>Shortlink Generator with Custom Metadata</title>
+</head>
+<body>
+  <h2>Buat Shortlink</h2>
+  <form id="form">
+    <input type="url" id="url" placeholder="Masukkan URL asli" required><br>
+    <input type="text" id="custom" placeholder="Custom (opsional)"><br>
+    <input type="text" id="title" placeholder="Judul (opsional)"><br>
+    <input type="text" id="description" placeholder="Deskripsi (opsional)"><br>
+    <input type="url" id="image" placeholder="URL Gambar (opsional)"><br>
+    <button type="submit">Generate</button>
+  </form>
+  <p id="result"></p>
+
+  <script>
+    const form = document.getElementById("form");
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const url = document.getElementById("url").value;
+      const custom = document.getElementById("custom").value;
+      const title = document.getElementById("title").value;
+      const description = document.getElementById("description").value;
+      const image = document.getElementById("image").value;
+
+      const res = await fetch("/api/shorten", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url, custom, title, description, image })
+      });
+      const data = await res.json();
+
+      document.getElementById("result").innerHTML =
+        data.short
+          ? `<a href="https://${data.short}" target="_blank">${data.short}</a>`
+          : "Error: " + data.error;
+    });
+  </script>
+</body>
+</html>
